@@ -13,6 +13,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Add middleware aliases for security
+        $middleware->alias([
+            'payment.rate_limit' => \App\Http\Middleware\PaymentRateLimitMiddleware::class,
+            'webhook.validate' => \App\Http\Middleware\ValidateWebhookMiddleware::class,
+            'fraud.detect' => \App\Http\Middleware\FraudDetectionMiddleware::class,
+        ]);
+        
+        // Apply rate limiting to API routes
+        $middleware->throttleApi('60,1');
     })
     ->withExceptions(function (Exceptions $exceptions) {
     })->create();

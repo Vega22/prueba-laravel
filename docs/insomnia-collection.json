@@ -1,0 +1,426 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2025-10-22T21:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v8.0.0",
+  "resources": [
+    {
+      "_id": "req_payment_easymoney",
+      "parentId": "fld_payments",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "url": "{{ _.base_url }}/api/payments",
+      "name": "Create EasyMoney Payment",
+      "description": "Creates a synchronous payment using EasyMoney gateway",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"user_id\": {{ _.user_id }},\n  \"amount\": 50.00,\n  \"gateway\": \"easy_money\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.api_token }}"
+      },
+      "metaSortKey": -1698000000000,
+      "isPrivate": false,
+      "_type": "request"
+    },
+    {
+      "_id": "req_payment_superwalletz",
+      "parentId": "fld_payments",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "url": "{{ _.base_url }}/api/payments",
+      "name": "Create SuperWalletz Payment",
+      "description": "Creates an asynchronous payment using SuperWalletz gateway",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"user_id\": {{ _.user_id }},\n  \"amount\": 75.50,\n  \"gateway\": \"super_walletz\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.api_token }}"
+      },
+      "metaSortKey": -1697900000000,
+      "isPrivate": false,
+      "_type": "request"
+    },
+    {
+      "_id": "req_payment_validation_error",
+      "parentId": "fld_payments",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "url": "{{ _.base_url }}/api/payments",
+      "name": "Payment Validation Error",
+      "description": "Test validation errors with invalid data",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"user_id\": \"\",\n  \"amount\": -10,\n  \"gateway\": \"invalid_gateway\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.api_token }}"
+      },
+      "metaSortKey": -1697800000000,
+      "isPrivate": false,
+      "_type": "request"
+    },
+    {
+      "_id": "req_payment_insufficient_funds",
+      "parentId": "fld_payments",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "url": "{{ _.base_url }}/api/payments",
+      "name": "Payment Insufficient Funds",
+      "description": "Test payment failure scenario",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"user_id\": {{ _.user_id }},\n  \"amount\": 9999.99,\n  \"gateway\": \"easy_money\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.api_token }}"
+      },
+      "metaSortKey": -1697700000000,
+      "isPrivate": false,
+      "_type": "request"
+    },
+    {
+      "_id": "req_get_transaction",
+      "parentId": "fld_transactions",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "url": "{{ _.base_url }}/api/transactions/{{ _.transaction_id }}",
+      "name": "Get Transaction Details",
+      "description": "Get details of a specific transaction",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.api_token }}"
+      },
+      "metaSortKey": -1698000000000,
+      "isPrivate": false,
+      "_type": "request"
+    },
+    {
+      "_id": "req_get_user_transactions",
+      "parentId": "fld_transactions",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "url": "{{ _.base_url }}/api/users/{{ _.user_id }}/transactions",
+      "name": "Get User Transactions",
+      "description": "Get all transactions for a user",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.api_token }}"
+      },
+      "metaSortKey": -1697900000000,
+      "isPrivate": false,
+      "_type": "request"
+    },
+    {
+      "_id": "req_get_transaction_not_found",
+      "parentId": "fld_transactions",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "url": "{{ _.base_url }}/api/transactions/nonexistent-id",
+      "name": "Get Transaction Not Found",
+      "description": "Test 404 response for nonexistent transaction",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.api_token }}"
+      },
+      "metaSortKey": -1697800000000,
+      "isPrivate": false,
+      "_type": "request"
+    },
+    {
+      "_id": "req_webhook_success",
+      "parentId": "fld_webhooks",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "url": "{{ _.base_url }}/api/webhooks/super-walletz",
+      "name": "SuperWalletz Webhook Success",
+      "description": "Simulate successful payment webhook",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"transaction_id\": \"{{ _.transaction_id }}\",\n  \"status\": \"completed\",\n  \"gateway_transaction_id\": \"sw-webhook-test-123\",\n  \"message\": \"Payment completed successfully\",\n  \"timestamp\": \"2025-10-22T20:30:00Z\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1698000000000,
+      "isPrivate": false,
+      "_type": "request"
+    },
+    {
+      "_id": "req_webhook_failed",
+      "parentId": "fld_webhooks",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "url": "{{ _.base_url }}/api/webhooks/super-walletz",
+      "name": "SuperWalletz Webhook Failed",
+      "description": "Simulate failed payment webhook",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"transaction_id\": \"{{ _.transaction_id }}\",\n  \"status\": \"failed\",\n  \"gateway_transaction_id\": \"sw-webhook-test-456\",\n  \"message\": \"Payment failed due to insufficient funds\",\n  \"timestamp\": \"2025-10-22T20:30:00Z\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1697900000000,
+      "isPrivate": false,
+      "_type": "request"
+    },
+    {
+      "_id": "req_webhook_validation_error",
+      "parentId": "fld_webhooks",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "url": "{{ _.base_url }}/api/webhooks/super-walletz",
+      "name": "Webhook Validation Error",
+      "description": "Test webhook validation with invalid data",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"transaction_id\": \"\",\n  \"status\": \"invalid_status\",\n  \"message\": \"\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1697800000000,
+      "isPrivate": false,
+      "_type": "request"
+    },
+    {
+      "_id": "req_easymoney_direct",
+      "parentId": "fld_external_gateways",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "url": "http://localhost:3001/payment",
+      "name": "EasyMoney Direct Test",
+      "description": "Direct test of EasyMoney gateway",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"transaction_id\": \"test-direct-easymoney\",\n  \"amount\": 2500\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1698000000000,
+      "isPrivate": false,
+      "_type": "request"
+    },
+    {
+      "_id": "req_superwalletz_direct",
+      "parentId": "fld_external_gateways",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "url": "http://localhost:3002/payment",
+      "name": "SuperWalletz Direct Test",
+      "description": "Direct test of SuperWalletz gateway",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"transaction_id\": \"test-direct-superwalletz\",\n  \"amount\": 45.75,\n  \"webhook_url\": \"http://localhost:8000/api/webhooks/super-walletz\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1697900000000,
+      "isPrivate": false,
+      "_type": "request"
+    },
+    {
+      "_id": "fld_payments",
+      "parentId": "wrk_payment_api",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "name": "Payments",
+      "description": "Payment creation endpoints",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1698000000000,
+      "_type": "request_group"
+    },
+    {
+      "_id": "fld_transactions",
+      "parentId": "wrk_payment_api",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "name": "Transactions",
+      "description": "Transaction query endpoints",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1697900000000,
+      "_type": "request_group"
+    },
+    {
+      "_id": "fld_webhooks",
+      "parentId": "wrk_payment_api",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "name": "Webhooks",
+      "description": "Webhook endpoints",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1697800000000,
+      "_type": "request_group"
+    },
+    {
+      "_id": "fld_external_gateways",
+      "parentId": "wrk_payment_api",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "name": "External Gateways",
+      "description": "Direct gateway testing",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1697700000000,
+      "_type": "request_group"
+    },
+    {
+      "_id": "wrk_payment_api",
+      "parentId": null,
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "name": "Payment Integration API",
+      "description": "Complete API collection for testing Payment Integration system",
+      "scope": "collection",
+      "_type": "workspace"
+    },
+    {
+      "_id": "env_base",
+      "parentId": "wrk_payment_api",
+      "modified": 1698000000000,
+      "created": 1698000000000,
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:8000",
+        "api_token": "",
+        "user_id": "1",
+        "transaction_id": ""
+      },
+      "dataPropertyOrder": {
+        "&": ["base_url", "api_token", "user_id", "transaction_id"]
+      },
+      "color": null,
+      "isPrivate": false,
+      "metaSortKey": 1698000000000,
+      "_type": "environment"
+    }
+  ]
+}

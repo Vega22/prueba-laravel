@@ -17,18 +17,29 @@ return [
 
     'paths' => ['api/*', 'sanctum/csrf-cookie'],
 
-    'allowed_methods' => ['*'],
+    'allowed_methods' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
 
-    'allowed_origins' => ['*'],
+    'allowed_origins' => explode(',', env('CORS_ALLOWED_ORIGINS', 'http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000')),
 
-    'allowed_origins_patterns' => [],
+    'allowed_origins_patterns' => explode(',', env('CORS_ALLOWED_PATTERNS', '')),
 
-    'allowed_headers' => ['*'],
+    'allowed_headers' => [
+        'Accept',
+        'Authorization',
+        'Content-Type', 
+        'X-Requested-With',
+        'X-CSRF-TOKEN',
+        'X-API-KEY'
+    ],
 
-    'exposed_headers' => [],
+    'exposed_headers' => [
+        'X-RateLimit-Limit',
+        'X-RateLimit-Remaining',
+        'X-Total-Count'
+    ],
 
-    'max_age' => 0,
+    'max_age' => env('CORS_MAX_AGE', 86400),
 
-    'supports_credentials' => false,
+    'supports_credentials' => env('CORS_SUPPORTS_CREDENTIALS', true),
 
 ];

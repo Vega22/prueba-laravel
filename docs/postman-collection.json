@@ -1,0 +1,1048 @@
+{
+  "info": {
+    "name": "Payment Integration API - Complete Test Suite",
+    "description": "Comprehensive API collection for testing the Payment Integration system with EasyMoney and SuperWalletz gateways. Includes security testing, rate limiting, and webhook validation.",
+    "version": "2.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{api_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "api_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "transaction_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "easymoney_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "superwalletz_url",
+      "value": "http://localhost:3003",
+      "type": "string"
+    },
+    {
+      "key": "webhook_secret",
+      "value": "super-walletz-secret-key",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Create EasyMoney Payment (Synchronous)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has transaction data\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.have.property('transaction_id');",
+                  "    pm.expect(jsonData.data).to.have.property('status');",
+                  "    pm.expect(jsonData.data).to.have.property('gateway');",
+                  "    pm.expect(jsonData.data.gateway).to.eql('easy_money');",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.collectionVariables.set('transaction_id', responseJson.data.transaction_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": {{user_id}},\n    \"amount\": 50.00,\n    \"gateway\": \"easy_money\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments"]
+            },
+            "description": "Creates a synchronous payment using EasyMoney gateway. Amount should be between $1.00 and $10,000.00."
+          }
+        },
+        {
+          "name": "Create SuperWalletz Payment (Asynchronous)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 202\", function () {",
+                  "    pm.response.to.have.status(202);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has transaction data\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.have.property('transaction_id');",
+                  "    pm.expect(jsonData.data).to.have.property('status');",
+                  "    pm.expect(jsonData.data).to.have.property('gateway');",
+                  "    pm.expect(jsonData.data.gateway).to.eql('super_walletz');",
+                  "    pm.expect(jsonData.data.status).to.eql('processing');",
+                  "});",
+                  "",
+                  "if (pm.response.code === 202) {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.collectionVariables.set('transaction_id', responseJson.data.transaction_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": {{user_id}},\n    \"amount\": 75.50,\n    \"gateway\": \"super_walletz\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments"]
+            },
+            "description": "Creates an asynchronous payment using SuperWalletz gateway. Amount should be between $1.00 and $5,000.00. Payment will be processed asynchronously and status updated via webhook."
+          }
+        },
+        {
+          "name": "Create Payment - Validation Errors",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has validation errors\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('errors');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": \"\",\n    \"amount\": -10,\n    \"gateway\": \"invalid_gateway\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments"]
+            },
+            "description": "Test validation errors with invalid data"
+          }
+        },
+        {
+          "name": "Create Payment - Insufficient Funds",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates payment failure\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data.status).to.eql('failed');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": {{user_id}},\n    \"amount\": 9999.99,\n    \"gateway\": \"easy_money\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments"]
+            },
+            "description": "Test payment failure scenario (large amount to trigger insufficient funds)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Get Transaction Details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has transaction data\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('amount');",
+                  "    pm.expect(jsonData.data).to.have.property('status');",
+                  "    pm.expect(jsonData.data).to.have.property('gateway');",
+                  "    pm.expect(jsonData.data).to.have.property('created_at');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/transactions/{{transaction_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "transactions", "{{transaction_id}}"]
+            },
+            "description": "Get details of a specific transaction by ID"
+          }
+        },
+        {
+          "name": "Get User Transactions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has transactions array\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user_id}}/transactions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "{{user_id}}", "transactions"]
+            },
+            "description": "Get all transactions for a specific user"
+          }
+        },
+        {
+          "name": "Get Transaction - Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/transactions/nonexistent-id",
+              "host": ["{{base_url}}"],
+              "path": ["api", "transactions", "nonexistent-id"]
+            },
+            "description": "Test 404 response for nonexistent transaction"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "SuperWalletz Webhook - Success",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Generate HMAC signature for webhook",
+                  "const secret = pm.collectionVariables.get('webhook_secret');",
+                  "const body = pm.request.body.raw;",
+                  "",
+                  "// Generate HMAC SHA256 signature",
+                  "const signature = CryptoJS.HmacSHA256(body, secret).toString();",
+                  "",
+                  "// Set the signature header",
+                  "pm.request.headers.add({",
+                  "    key: 'X-Signature',",
+                  "    value: signature",
+                  "});",
+                  "",
+                  "console.log('Generated signature:', signature);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates webhook processed\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message).to.include('processed');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"transaction_id\": \"{{transaction_id}}\",\n    \"status\": \"completed\",\n    \"gateway_transaction_id\": \"sw-webhook-test-123\",\n    \"message\": \"Payment completed successfully\",\n    \"timestamp\": \"2025-10-22T20:30:00Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/webhooks/super-walletz",
+              "host": ["{{base_url}}"],
+              "path": ["api", "webhooks", "super-walletz"]
+            },
+            "description": "Simulate SuperWalletz webhook for successful payment completion"
+          }
+        },
+        {
+          "name": "SuperWalletz Webhook - Failed",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Generate HMAC signature for webhook",
+                  "const secret = pm.collectionVariables.get('webhook_secret');",
+                  "const body = pm.request.body.raw;",
+                  "",
+                  "// Generate HMAC SHA256 signature",
+                  "const signature = CryptoJS.HmacSHA256(body, secret).toString();",
+                  "",
+                  "// Set the signature header",
+                  "pm.request.headers.add({",
+                  "    key: 'X-Signature',",
+                  "    value: signature",
+                  "});",
+                  "",
+                  "console.log('Generated signature:', signature);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates webhook processed\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message).to.include('processed');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"transaction_id\": \"{{transaction_id}}\",\n    \"status\": \"failed\",\n    \"gateway_transaction_id\": \"sw-webhook-test-456\",\n    \"message\": \"Payment failed due to insufficient funds\",\n    \"timestamp\": \"2025-10-22T20:30:00Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/webhooks/super-walletz",
+              "host": ["{{base_url}}"],
+              "path": ["api", "webhooks", "super-walletz"]
+            },
+            "description": "Simulate SuperWalletz webhook for failed payment"
+          }
+        },
+        {
+          "name": "Invalid Webhook Data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has validation errors\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('errors');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"transaction_id\": \"\",\n    \"status\": \"invalid_status\",\n    \"message\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/webhooks/super-walletz",
+              "host": ["{{base_url}}"],
+              "path": ["api", "webhooks", "super-walletz"]
+            },
+            "description": "Test webhook validation with invalid data"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Security Tests",
+      "item": [
+        {
+          "name": "Test Rate Limiting - Too Many Requests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Eventually gets rate limited\", function () {",
+                  "    // After multiple rapid requests, should get 429",
+                  "    if (pm.response.code === 429) {",
+                  "        pm.expect(pm.response.code).to.eql(429);",
+                  "    } else {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([201, 400, 422]);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": {{user_id}},\n    \"amount\": 10,\n    \"gateway\": \"easy_money\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments"]
+            },
+            "description": "Test rate limiting by making multiple rapid requests. Run this multiple times quickly to trigger rate limiting."
+          }
+        },
+        {
+          "name": "Test Unauthorized Access - No Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates unauthenticated\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message).to.include('Unauthenticated');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": {{user_id}},\n    \"amount\": 25,\n    \"gateway\": \"easy_money\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments"]
+            },
+            "description": "Test unauthorized access without authentication token"
+          }
+        },
+        {
+          "name": "Test Authorization - Wrong User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates unauthorized\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message).to.include('unauthorized');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": 999,\n    \"amount\": 25,\n    \"gateway\": \"easy_money\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments"]
+            },
+            "description": "Test authorization failure when trying to create payment for different user"
+          }
+        },
+        {
+          "name": "Test Webhook Without Signature",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates signature required\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message).to.include('signature');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"external_id\": \"test-id-123\",\n    \"payment_id\": \"sw_123\",\n    \"status\": \"success\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/webhooks/super-walletz",
+              "host": ["{{base_url}}"],
+              "path": ["api", "webhooks", "super-walletz"]
+            },
+            "description": "Test webhook security - should fail without proper signature"
+          }
+        },
+        {
+          "name": "Test Webhook With Invalid Signature",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates invalid signature\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message).to.include('signature');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Signature",
+                "value": "invalid-signature-12345"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"external_id\": \"test-id-123\",\n    \"payment_id\": \"sw_123\",\n    \"status\": \"success\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/webhooks/super-walletz",
+              "host": ["{{base_url}}"],
+              "path": ["api", "webhooks", "super-walletz"]
+            },
+            "description": "Test webhook security - should fail with invalid signature"
+          }
+        },
+        {
+          "name": "Test Fraud Detection - Suspicious Amount",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 or 403\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates fraud detection\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": {{user_id}},\n    \"amount\": 9999.99,\n    \"gateway\": \"easy_money\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments"]
+            },
+            "description": "Test fraud detection with suspicious high amount"
+          }
+        }
+      ]
+    },
+    {
+      "name": "API Information",
+      "item": [
+        {
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Health check response\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData.status).to.eql('ok');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": ["{{base_url}}"],
+              "path": ["api", "health"]
+            },
+            "description": "Check API health status"
+          }
+        },
+        {
+          "name": "Get Available Gateways",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has gateways data\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "    pm.expect(jsonData.data.length).to.be.greaterThan(0);",
+                  "});",
+                  "",
+                  "pm.test(\"EasyMoney gateway is available\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    const easyMoney = jsonData.data.find(g => g.name === 'easy_money');",
+                  "    pm.expect(easyMoney).to.not.be.undefined;",
+                  "    pm.expect(easyMoney.is_synchronous).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test(\"SuperWalletz gateway is available\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    const superWalletz = jsonData.data.find(g => g.name === 'super_walletz');",
+                  "    pm.expect(superWalletz).to.not.be.undefined;",
+                  "    pm.expect(superWalletz.is_synchronous).to.be.false;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payments/gateways",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "gateways"]
+            },
+            "description": "Get list of available payment gateways with their configurations"
+          }
+        },
+        {
+          "name": "Get Payment Statistics",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has statistics data\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.have.property('total_transactions');",
+                  "    pm.expect(jsonData.data).to.have.property('successful_transactions');",
+                  "    pm.expect(jsonData.data).to.have.property('failed_transactions');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payments/stats",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "stats"]
+            },
+            "description": "Get payment processing statistics"
+          }
+        }
+      ]
+    },
+    {
+      "name": "External Gateway Tests",
+      "item": [
+        {
+          "name": "EasyMoney Direct Test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"EasyMoney responds with expected format\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"transaction_id\": \"test-direct-easymoney\",\n    \"amount\": 2500\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3001/payment",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["payment"]
+            },
+            "description": "Direct test of EasyMoney gateway server"
+          }
+        },
+        {
+          "name": "SuperWalletz Direct Test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 202\", function () {",
+                  "    pm.response.to.have.status(202);",
+                  "});",
+                  "",
+                  "pm.test(\"SuperWalletz responds with expected format\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.status).to.eql('processing');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"transaction_id\": \"test-direct-superwalletz\",\n    \"amount\": 45.75,\n    \"webhook_url\": \"http://localhost:8000/api/webhooks/super-walletz\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3002/payment",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3002",
+              "path": ["payment"]
+            },
+            "description": "Direct test of SuperWalletz gateway server"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,10 +1,113 @@
+version: "3.8"
+
 services:
-    dev:
+    # Aplicación Laravel
+    laravel:
         build:
             context: .
             dockerfile: Dockerfile
+        container_name: laravel_app
         volumes:
-            - .:/app
+            - .:/var/www/html
+            - ./storage:/var/www/html/storage
+            - ./bootstrap/cache:/var/www/html/bootstrap/cache
         ports:
-            - 80
-            - 8000:8000
+            - "8000:8000"
+        environment:
+            - APP_ENV=local
+            - APP_DEBUG=true
+            - DB_CONNECTION=mysql
+            - DB_HOST=mysql
+            - DB_PORT=3306
+            - DB_DATABASE=laravel_payments
+            - DB_USERNAME=laravel
+            - DB_PASSWORD=secret
+            - REDIS_HOST=redis
+            - REDIS_PORT=6379
+        depends_on:
+            - mysql
+            - redis
+        networks:
+            - laravel_network
+
+    # Base de datos MySQL
+    mysql:
+        image: mysql:8.0
+        container_name: mysql_db
+        environment:
+            MYSQL_ROOT_PASSWORD: root
+            MYSQL_DATABASE: laravel_payments
+            MYSQL_USER: laravel
+            MYSQL_PASSWORD: secret
+        ports:
+            - "3306:3306"
+        volumes:
+            - mysql_data:/var/lib/mysql
+            - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+        networks:
+            - laravel_network
+
+    # Redis para cache y colas
+    redis:
+        image: redis:7-alpine
+        container_name: redis_cache
+        ports:
+            - "6379:6379"
+        volumes:
+            - redis_data:/data
+        networks:
+            - laravel_network
+
+    # Servidor de pago EasyMoney
+    easymoney:
+        build:
+            context: ./PAY-SERVERS
+            dockerfile: ../docker/nodejs/Dockerfile
+        container_name: easymoney_server
+        working_dir: /app
+        volumes:
+            - ./PAY-SERVERS:/app
+        ports:
+            - "3001:3000"
+        command: node easy-money.js
+        networks:
+            - laravel_network
+
+    # Servidor de pago SuperWalletz
+    superwalletz:
+        build:
+            context: ./PAY-SERVERS
+            dockerfile: ../docker/nodejs/Dockerfile
+        container_name: superwalletz_server
+        working_dir: /app
+        volumes:
+            - ./PAY-SERVERS:/app
+        ports:
+            - "3002:3003"
+        command: node super-walletz.js
+        networks:
+            - laravel_network
+
+    # phpMyAdmin para gestión de BD
+    phpmyadmin:
+        image: phpmyadmin/phpmyadmin
+        container_name: phpmyadmin
+        environment:
+            PMA_HOST: mysql
+            PMA_PORT: 3306
+            PMA_USER: laravel
+            PMA_PASSWORD: secret
+        ports:
+            - "8080:80"
+        depends_on:
+            - mysql
+        networks:
+            - laravel_network
+
+volumes:
+    mysql_data:
+    redis_data:
+
+networks:
+    laravel_network:
+        driver: bridge

@@ -1,23 +1,37 @@
 FROM php:8.3-cli
 
-RUN apt-get -y update
-RUN apt-get -y upgrade
-RUN apt-get -y install git zip curl
+# Instalar dependencias del sistema
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    libpng-dev \
+    libonig-dev \
+    libxml2-dev \
+    zip \
+    unzip \
+    && rm -rf /var/lib/apt/lists/*
 
-RUN curl -fsSL https://deb.nodesource.com/setup_23.x -o nodesource_setup.sh
-RUN bash nodesource_setup.sh
-RUN apt-get install -y nodejs
+# Instalar extensiones de PHP requeridas por Laravel
+RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
 
-WORKDIR /app
+# Instalar Redis extension
+RUN pecl install redis && docker-php-ext-enable redis
 
-COPY --from=composer /usr/bin/composer /usr/bin/composer
-COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
+# Instalar Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-RUN install-php-extensions zip
-RUN git config --global --add safe.directory /app
+# Configurar directorio de trabajo
+WORKDIR /var/www/html
 
-RUN adduser dev
+# Copiar archivos del proyecto
+COPY . .
 
-USER dev
+# Configurar permisos
+RUN chmod -R 755 /var/www/html/storage \
+    && chmod -R 755 /var/www/html/bootstrap/cache
 
-ENTRYPOINT [ "sh", "entrypoint.sh" ]
+# Exponer puerto
+EXPOSE 8000
+
+# Comando de inicio con instalación de dependencias
+CMD ["sh", "-c", "composer install --optimize-autoloader && php artisan key:generate --force && php artisan serve --host=0.0.0.0 --port=8000"]
